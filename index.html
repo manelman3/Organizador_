@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Organizador pessoal</title>
+  <meta name="theme-color" content="#1d6fb8" id="metaThemeColor">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Organizador pessoal</h1>
+      <span id="headerDate" class="muted"></span>
+    </div>
+    <div class="topbar-actions">
+      <div class="theme-switcher" role="group" aria-label="Tema">
+        <button type="button" class="ghost sm" data-theme-set="light" title="Tema claro">☀</button>
+        <button type="button" class="ghost sm" data-theme-set="gray" title="Tema cinza">◐</button>
+        <button type="button" class="ghost sm" data-theme-set="dark" title="Tema escuro">☾</button>
+      </div>
+      <button type="button" class="ghost sm" data-act="dates" title="Datas especiais">Datas</button>
+      <button type="button" class="ghost sm" data-act="notif" title="Lembretes e alarmes">Lembretes</button>
+      <button type="button" class="ghost sm" id="bExport" title="Exportar JSON">Exportar</button>
+      <button type="button" class="ghost sm" id="bImport" title="Importar JSON">Importar</button>
+      <input type="file" id="fImport" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button type="button" class="tab" role="tab" data-tab="diario">Dia a dia</button>
+    <button type="button" class="tab" role="tab" data-tab="rotinas">Rotinas</button>
+    <button type="button" class="tab" role="tab" data-tab="diarios">Anotação</button>
+    <button type="button" class="tab" role="tab" data-tab="receitas">Receitas</button>
+    <button type="button" class="tab" role="tab" data-tab="metas">Metas</button>
+    <button type="button" class="tab" role="tab" data-tab="projetos">Projetos</button>
+    <button type="button" class="tab" role="tab" data-tab="academia">Academia</button>
+    <button type="button" class="tab" role="tab" data-tab="dinheiro">Dinheiro</button>
+  </nav>
+
+  <main class="container">
+    <!-- DIA A DIA (antes Diário) -->
+    <section id="diario" class="pane">
+      <div class="layout-day">
+        <aside class="cal-card">
+          <div class="cal-head">
+            <button type="button" class="ic" data-nav="-1" aria-label="Mês anterior">‹</button>
+            <strong id="calTitle"></strong>
+            <button type="button" class="ic" data-nav="1" aria-label="Próximo mês">›</button>
+          </div>
+          <div class="cal-dow">
+            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+          </div>
+          <div id="calGrid" class="cal-grid"></div>
+          <button type="button" class="ghost sm full" data-act="today" style="margin-top:10px">Ir para hoje</button>
+        </aside>
+
+        <div class="day-main">
+          <div class="dayhead">
+            <div>
+              <h2 id="dayTitle"></h2>
+              <span id="dayWeek" class="muted"></span>
+              <div id="specials" class="chips-row"></div>
+              <div id="dayProjects" class="chips-row"></div>
+            </div>
+            <button type="button" class="primary" id="bAdd" data-act="new">+ Adicionar tarefa</button>
+          </div>
+
+          <div class="stats">
+            <div><b id="sT">0</b><span>Total</span></div>
+            <div><b id="sD">0</b><span>Concluídas</span></div>
+            <div><b id="sP">0</b><span>Pendentes</span></div>
+            <div><b id="sPct">0%</b><span>Conclusão</span></div>
+            <div class="bar"><i id="sBar"></i></div>
+          </div>
+
+          <ul id="list" class="list"></ul>
+
+          <div class="panel-box" style="margin-top:18px">
+            <h3>Próximas pendências (14 dias)</h3>
+            <ul id="next" class="next-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROTINAS -->
+    <section id="rotinas" class="pane" hidden>
+      <div class="dayhead">
+        <div>
+          <h2>Rotinas</h2>
+          <span class="muted">Tarefas recorrentes (diárias, semanais, mensais, anuais e personalizadas)</span>
+        </div>
+        <button type="button" class="primary" data-act="newrec">+ Nova rotina</button>
+      </div>
+      <ul id="rList" class="list"></ul>
+    </section>
+
+    <!-- ANOTAÇÃO (antes Diários) -->
+    <section id="diarios" class="pane" hidden>
+      <div class="dayhead">
+        <div>
+          <h2>Anotação</h2>
+          <span class="muted">Espaço livre para registrar pensamentos, relatos e anotações pessoais</span>
+        </div>
+        <button type="button" class="primary" data-act="newnote">+ Nova anotação</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="search-box">
+          <input type="search" id="nSearch" placeholder="Pesquisar nas anotações…">
+        </div>
+      </div>
+      <ul id="nList" class="list"></ul>
+    </section>
+
+    <!-- RECEITAS (Pastas + Página de escrita livre + Importar da IA) -->
+    <section id="receitas" class="pane" hidden></section>
+
+    <!-- METAS (Cofrinho / Wishlist com foto, link, preço, % e prioridade) -->
+    <section id="metas" class="pane" hidden></section>
+
+    <!-- PROJETOS -->
+    <section id="projetos" class="pane" hidden></section>
+
+    <!-- ACADEMIA -->
+    <section id="academia" class="pane" hidden></section>
+
+    <!-- DINHEIRO -->
+    <section id="dinheiro" class="pane" hidden></section>
+  </main>
+
+  <!-- Área exclusiva para impressão de PDF Mensal -->
+  <section id="printReport" class="print-only" aria-hidden="true"></section>
+
+  <!-- Modal: Tarefa / Rotina -->
+  <dialog id="dTask">
+    <form id="fTask" class="modal-form">
+      <div class="modal-head">
+        <h3 id="tTitle">Nova tarefa</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Título<input type="text" name="ttl" required placeholder="Ex: Estudar inglês"></label>
+      <label>Descrição (opcional)<textarea name="dsc" rows="2" placeholder="Detalhes ou observações"></textarea></label>
+      <div class="two">
+        <label><span id="lDt">Data</span><input type="date" name="dt" required></label>
+        <label>Categoria<select name="ct" class="cat"></select></label>
+      </div>
+      <label>Frequência
+        <select name="fq">
+          <option value="once">Uma única vez</option>
+          <option value="daily">Diariamente</option>
+          <option value="dow">Dias específicos da semana</option>
+          <option value="weekly">Semanalmente</option>
+          <option value="biweekly">Quinzenalmente (15 dias)</option>
+          <option value="monthly">Mensalmente</option>
+          <option value="months">A cada alguns meses</option>
+          <option value="yearly">Anualmente</option>
+          <option value="workdays">Dias úteis (seg a sex)</option>
+          <option value="weekend">Finais de semana</option>
+          <option value="custom">Personalizada</option>
+        </select>
+      </label>
+      <div id="rDow" class="dow-box" hidden>
+        <span class="muted">Dias da semana:</span>
+        <div class="dow-grid">
+          <label><input type="checkbox" class="dw" value="0">Dom</label>
+          <label><input type="checkbox" class="dw" value="1">Seg</label>
+          <label><input type="checkbox" class="dw" value="2">Ter</label>
+          <label><input type="checkbox" class="dw" value="3">Qua</label>
+          <label><input type="checkbox" class="dw" value="4">Qui</label>
+          <label><input type="checkbox" class="dw" value="5">Sex</label>
+          <label><input type="checkbox" class="dw" value="6">Sáb</label>
+        </div>
+      </div>
+      <div class="two">
+        <label id="rInt" hidden>A cada<input type="number" name="iv" min="1" value="1"></label>
+        <label id="rUn" hidden>Unidade
+          <select name="un">
+            <option value="days">Dias</option>
+            <option value="weeks">Semanas</option>
+            <option value="months">Meses</option>
+          </select>
+        </label>
+      </div>
+      <label id="rEnd" hidden>Data de término (opcional)<input type="date" name="en"></label>
+      <div class="two">
+        <label>Horário de início (opcional)<input type="time" name="tmStart"></label>
+        <label>Horário de término (opcional)<input type="time" name="tmEnd"></label>
+      </div>
+      <label>Horário do alarme / despertador (opcional)<input type="time" name="tmAlarm"></label>
+      <div class="two">
+        <label>Prioridade
+          <select name="pr">
+            <option>Baixa</option>
+            <option selected>Média</option>
+            <option>Alta</option>
+          </select>
+        </label>
+        <label>Cor<select name="cl" class="color-select"></select></label>
+      </div>
+      <div class="checks-row">
+        <label id="rAct" hidden class="inline-chk"><input type="checkbox" name="ac" checked> Rotina ativa</label>
+        <label class="inline-chk"><input type="checkbox" name="nt"> Avisar no lembrete</label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Anotação -->
+  <dialog id="dNote" class="wide">
+    <form id="fNote" class="modal-form">
+      <div class="modal-head">
+        <h3 id="nTitle">Nova anotação</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <div class="two">
+        <label>Título<input type="text" name="ttl" placeholder="Título da anotação"></label>
+        <label>Data<input type="date" name="dt" required></label>
+      </div>
+      <label>Texto
+        <textarea name="txt" id="nTxt" rows="12" placeholder="Escreva livremente…"></textarea>
+      </label>
+      <div class="modal-foot spread">
+        <span id="nCount" class="muted">0 caracteres · 0 palavras</span>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar anotação</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Pasta de Receitas -->
+  <dialog id="dRecFolder">
+    <form id="fRecFolder" class="modal-form">
+      <div class="modal-head">
+        <h3 id="rfModalTitle">Nova pasta de receitas</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome da pasta<input type="text" name="name" required placeholder="Ex: Doces, Almoço, Bolos…"></label>
+      <label>Descrição (opcional)<input type="text" name="desc" placeholder="Observações sobre esta pasta"></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelRecFolder" hidden>Excluir pasta</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Importar Receita da IA / Meta AI / ChatGPT -->
+  <dialog id="dRecImport" class="wide">
+    <form id="fRecImport" class="modal-form">
+      <div class="modal-head">
+        <h3>Importar receita (Meta AI / ChatGPT)</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <p class="muted">Cole o texto devolvido pela IA abaixo. Se vier com marcações como <code>TÍTULO:</code>, <code>PASTA:</code>, <code>MATERIAIS:</code> e <code>PASSO A PASSO:</code>, o organizador já separa tudo automaticamente no texto da receita.</p>
+      <label>Pasta de destino
+        <select name="folderId" id="riFolderSelect"></select>
+      </label>
+      <label>Texto da receita
+        <textarea name="raw" rows="10" required placeholder="TÍTULO: Bolo de cenoura&#10;MATERIAIS:&#10;- 3 cenouras&#10;PASSO A PASSO:&#10;1. Bata tudo no liquidificador..."></textarea>
+      </label>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary">Criar receita</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Meta (Cofrinho / Wishlist) -->
+  <dialog id="dGoal">
+    <form id="fGoal" class="modal-form">
+      <div class="modal-head">
+        <h3 id="goalModalTitle">Nova meta</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do item / meta<input type="text" name="name" required placeholder="Ex: Notebook, Geladeira, Viagem…"></label>
+      <div class="two">
+        <label>Preço alvo (R$)<input type="text" name="target" required inputmode="decimal" placeholder="1000,00"></label>
+        <label>Já guardado no cofre (R$)<input type="text" name="saved" inputmode="decimal" placeholder="100,00"></label>
+      </div>
+      <div class="two">
+        <label>Prioridade
+          <select name="priority">
+            <option value="high">Alta</option>
+            <option value="medium" selected>Média</option>
+            <option value="low">Baixa</option>
+          </select>
+        </label>
+        <label>Link do produto (opcional)<input type="url" name="link" placeholder="https://..."></label>
+      </div>
+      <label>Observações (opcional)<textarea name="notes" rows="2" placeholder="Modelo, loja, cupom…"></textarea></label>
+      <div class="photo-field">
+        <span class="muted">Foto do item (opcional)</span>
+        <input type="file" id="goalPhotoInput" accept="image/*" hidden>
+        <div id="goalPhotoPreviewWrap" class="photo-preview-wrap" hidden>
+          <img id="goalPhotoPreview" alt="Prévia da meta">
+          <button type="button" class="ghost sm danger" id="goalPhotoRemoveBtn">Remover foto</button>
+        </div>
+        <button type="button" class="ghost sm" id="goalPhotoUploadBtn">Escolher foto</button>
+      </div>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelGoal" hidden>Excluir meta</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar meta</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Movimentar cofre da Meta -->
+  <dialog id="dGoalVault">
+    <form id="fGoalVault" class="modal-form">
+      <div class="modal-head">
+        <h3 id="gvModalTitle">Adicionar ao cofre</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <p id="gvSummary" class="muted"></p>
+      <div class="two">
+        <label>Operação
+          <select name="op">
+            <option value="add">Depositar (+)</option>
+            <option value="sub">Retirar (−)</option>
+          </select>
+        </label>
+        <label>Valor (R$)<input type="text" name="amount" required inputmode="decimal" placeholder="100,00"></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary">Atualizar cofre</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Projeto -->
+  <dialog id="dProject">
+    <form id="fProject" class="modal-form">
+      <div class="modal-head">
+        <h3 id="projModalTitle">Novo projeto</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do projeto<input type="text" name="name" required></label>
+      <label>Descrição (opcional)<textarea name="desc" rows="2"></textarea></label>
+      <div class="two">
+        <label>Data de início<input type="date" name="start" required></label>
+        <label>Data limite (opcional)<input type="date" name="due"></label>
+      </div>
+      <label>Cor no calendário<select name="color" class="color-select-req"></select></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelProject" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Pasta de Projeto -->
+  <dialog id="dProjFolder">
+    <form id="fProjFolder" class="modal-form">
+      <div class="modal-head">
+        <h3 id="pfModalTitle">Nova pasta</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome da pasta<input type="text" name="name" required></label>
+      <label>Descrição (opcional)<textarea name="desc" rows="2"></textarea></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelProjFolder" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Item de Projeto -->
+  <dialog id="dProjItem">
+    <form id="fProjItem" class="modal-form">
+      <div class="modal-head">
+        <h3 id="piModalTitle">Novo item</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do item<input type="text" name="name" required></label>
+      <label>Descrição (opcional)<textarea name="desc" rows="2"></textarea></label>
+      <label>Data limite (opcional)<input type="date" name="due"></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelProjItem" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Grupo Academia -->
+  <dialog id="dGymGroup">
+    <form id="fGymGroup" class="modal-form">
+      <div class="modal-head">
+        <h3 id="ggModalTitle">Novo grupo</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do grupo<input type="text" name="name" required placeholder="Ex: Hipertrofia"></label>
+      <label>Descrição (opcional)<textarea name="desc" rows="2"></textarea></label>
+      <label>Meta de treinos por semana
+        <select name="weeklyGoal">
+          <option value="1">1x por semana</option>
+          <option value="2">2x por semana</option>
+          <option value="3">3x por semana</option>
+          <option value="4">4x por semana</option>
+          <option value="5" selected>5x por semana</option>
+          <option value="6">6x por semana</option>
+          <option value="7">7x por semana</option>
+        </select>
+      </label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelGymGroup" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Treino Academia -->
+  <dialog id="dGymWorkout">
+    <form id="fGymWorkout" class="modal-form">
+      <div class="modal-head">
+        <h3 id="gwModalTitle">Novo treino</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do treino<input type="text" name="name" required placeholder="Ex: Treino A - Peito e Tríceps"></label>
+      <label>Descrição (opcional)<textarea name="desc" rows="2"></textarea></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelGymWorkout" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Exercício Academia -->
+  <dialog id="dGymExercise">
+    <form id="fGymExercise" class="modal-form">
+      <div class="modal-head">
+        <h3 id="geModalTitle">Novo exercício</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label>Nome do exercício<input type="text" name="name" required></label>
+      <div class="two">
+        <label>Séries<input type="number" name="sets" min="1" max="20" value="4" required></label>
+        <label>Horário (opcional)<input type="time" name="time"></label>
+      </div>
+      <label>Observações (opcional)<textarea name="notes" rows="2" placeholder="Carga, cadência, descanso…"></textarea></label>
+      <label>Link de vídeo (opcional)<input type="url" name="videoUrl" placeholder="https://..."></label>
+      <div class="photo-field">
+        <span class="muted">Foto (opcional)</span>
+        <input type="file" id="gePhotoInput" accept="image/*" hidden>
+        <div id="gePhotoPreviewWrap" class="photo-preview-wrap" hidden>
+          <img id="gePhotoPreview" alt="Prévia do exercício">
+          <button type="button" class="ghost sm danger" id="gePhotoRemoveBtn">Remover foto</button>
+        </div>
+        <button type="button" class="ghost sm" id="gePhotoUploadBtn">Escolher foto</button>
+      </div>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelGymExercise" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Dinheiro Transação -->
+  <dialog id="dMoneyTx">
+    <form id="fMoneyTx" class="modal-form">
+      <div class="modal-head">
+        <h3 id="mtModalTitle">Nova movimentação</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <div class="two">
+        <label>Tipo
+          <select name="type" id="mtType">
+            <option value="out">Saída</option>
+            <option value="in">Entrada</option>
+          </select>
+        </label>
+        <label>Valor (R$)<input type="text" name="amount" required inputmode="decimal" placeholder="0,00"></label>
+      </div>
+      <label>Descrição<input type="text" name="title" required></label>
+      <div class="two">
+        <label>Data<input type="date" name="date" required></label>
+        <label>Categoria<select name="category" id="mtCategory"></select></label>
+      </div>
+      <label>Forma de pagamento<select name="payment" id="mtPayment"></select></label>
+      <label>Observações (opcional)<textarea name="notes" rows="2"></textarea></label>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bDelMoneyTx" hidden>Excluir</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="submit" class="primary">Salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Categorias Financeiras -->
+  <dialog id="dMoneyCats">
+    <div class="modal-form">
+      <div class="modal-head">
+        <h3>Categorias financeiras</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <div class="tools" style="margin-bottom:8px">
+        <button type="button" class="ghost sm primary" id="mcTabOut">Saídas</button>
+        <button type="button" class="ghost sm" id="mcTabIn">Entradas</button>
+      </div>
+      <form id="fMoneyCat" class="inline-form">
+        <input type="text" name="name" required placeholder="Nova categoria…">
+        <button type="submit" class="primary sm">Adicionar</button>
+      </form>
+      <ul id="mcList" class="list" style="max-height:260px;overflow:auto;margin-top:8px"></ul>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Datas especiais -->
+  <dialog id="dDates">
+    <div class="modal-form">
+      <div class="modal-head">
+        <h3>Datas especiais</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <form id="fCustom" class="modal-form" style="padding:0">
+        <label>Nome<input type="text" name="nm" required placeholder="Ex: Aniversário"></label>
+        <div class="two">
+          <label>Data<input type="date" name="dt" required></label>
+          <label class="inline-chk" style="margin-top:22px"><input type="checkbox" name="yr" checked> Repetir todo ano</label>
+        </div>
+        <button type="submit" class="primary sm">Adicionar data</button>
+      </form>
+      <ul id="cList" class="list" style="max-height:220px;overflow:auto;margin-top:10px"></ul>
+    </div>
+  </dialog>
+
+  <!-- Modal: Lembretes & Atalhos iOS -->
+  <dialog id="dNotif">
+    <form id="fNotif" class="modal-form">
+      <div class="modal-head">
+        <h3>Lembretes e alarmes (iOS)</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <p id="nStatus" class="muted"></p>
+      <p class="muted">Quando você define um <b>Horário do alarme</b> na tarefa ou rotina, ela exibe o botão <b>Alarme</b> para acionar <code>shortcuts://run-shortcut</code> com esse horário e o nome da tarefa. O <b>Lembrete</b> apenas envia o aviso de notificação.</p>
+      <label class="inline-chk"><input type="checkbox" name="on"> Ativar aviso diário de pendências</label>
+      <div class="two">
+        <label>Horário do aviso<input type="time" name="tm"></label>
+        <label>Nome do Atalho iOS<input type="text" name="scName" placeholder="Criar alarme"></label>
+      </div>
+      <div class="tools">
+        <button type="button" class="ghost sm" id="bTestNotif">Testar notificação</button>
+        <button type="button" class="ghost sm" id="bTestShortcut">Testar Atalho iOS</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Exportar Seletivo -->
+  <dialog id="dExport">
+    <form id="fExport" class="modal-form">
+      <div class="modal-head">
+        <h3>Exportar backup (JSON)</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <label class="inline-chk"><input type="checkbox" id="expAllChk" checked> <b>Selecionar tudo</b></label>
+      <div class="exp-grid">
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secDiario" checked> Dia a dia e categorias</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secRotinas" checked> Rotinas</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secDiarios" checked> Anotações</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secReceitas" checked> Receitas</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secMetas" checked> Metas (Cofre)</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secProjetos" checked> Projetos</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secAcademia" checked> Academia</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secDinheiro" checked> Dinheiro</label>
+        <label class="inline-chk"><input type="checkbox" class="exp-sec" name="secExtras" checked> Datas especiais e preferências</label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ghost" data-close>Cancelar</button>
+        <button type="submit" class="primary">Exportar JSON</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Importar Modo -->
+  <dialog id="dImportMode">
+    <div class="modal-form">
+      <div class="modal-head">
+        <h3>Importar arquivo JSON</h3>
+        <button type="button" class="ic" data-close aria-label="Fechar">✕</button>
+      </div>
+      <p id="importSummaryMsg" class="muted"></p>
+      <div class="modal-foot spread">
+        <button type="button" class="ghost danger" id="bImportReplace">Substituir tudo</button>
+        <div class="tools">
+          <button type="button" class="ghost" data-close>Cancelar</button>
+          <button type="button" class="primary" id="bImportMerge">Adicionar ao atual</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Confirmação -->
+  <dialog id="dConfirm">
+    <div class="modal-form">
+      <h3 id="confirmTitle">Confirmar ação</h3>
+      <p id="confirmMsg" class="muted"></p>
+      <div class="modal-foot">
+        <button type="button" class="ghost" id="confirmCancel">Cancelar</button>
+        <button type="button" class="primary danger-bg" id="confirmOk">Confirmar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightboxImg" alt="Imagem ampliada">
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
